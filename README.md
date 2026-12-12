@@ -148,6 +148,8 @@ multi-agent-research-assistant/
 ├── tests/                    # Offline tests with a fake model (no API calls)
 └── eval/
     ├── check_report.py       # Rule-based report checks (citations, sources, structure)
+    ├── baseline.py           # Single agent with the same tools and search budget
+    ├── compare.py            # Runs both systems, records tokens, judges the reports blind
     ├── run_eval.py           # Runs the real pipeline on fixed topics and scores each report
     └── topics.json           # Evaluation topics
 ```
@@ -349,6 +351,24 @@ python -m eval.run_eval --rescore eval/results/<run>.json
 
 Five topics is a small sample, and in two reports exactly 4 of 5 body paragraphs cited a source, right at the 80% line.
 
+**Compared with a single agent.** `eval/baseline.py` gives one agent the same model, the same two search tools and the same 12 searches, and has it write the report in one call. Its output goes through the same source tidying and the same checks. `eval/compare.py` runs both on the five topics and asks a judge model (gpt-4o) which report is better. The judge doesn't know which system wrote which report, and sees each pair twice with the order swapped. A system only wins a criterion if it wins in both orders.
+
+```bash
+python -m eval.compare        # costs money: both systems plus the judge, on all five topics
+```
+
+| [compare-2026-12-12-2105](eval/results/compare-2026-12-12-2105.md) | Multi-agent | Single agent |
+| --- | --- | --- |
+| Checks passed | 48/50 | 50/50 |
+| Tokens per report | 59,394 | 21,625 |
+| Model calls per report | 31 | 7 |
+| Seconds per report | 48 | 60 |
+| Judge, overall | 0 wins | 2 wins (3 ties) |
+
+On these topics the multi-agent pipeline wasn't better. The single agent used about a third of the tokens. The judge never preferred the multi-agent report on any criterion, and preferred the single agent's on clarity 4 times and overall twice. The multi-agent pipeline is faster only because its interviews run in parallel. One multi-agent report (solid-state batteries) came back with no citations and no source list at all: the report writer dropped them, which the 5-topic run before had not shown.
+
+Caveats: five topics; one judge model, which picked the same slot in both orders in 7 of 20 verdicts (counted as ties); and the baseline numbers its documents in code, while the pipeline's report writer still merges the analysts' sources itself.
+
 The checks are rule-based: they catch broken or invented citations and missing sections, but they do not judge whether a cited source actually supports the sentence that cites it.
 
 ---
@@ -358,6 +378,7 @@ The checks are rule-based: they catch broken or invented citations and missing s
 * **Checkpoints live in memory** (`MemorySaver`), so a paused session is lost when the process exits.
 * **No retries**: a failed model or search call stops the run.
 * **Whether a source supports its sentence is not checked.** Citations are verified to exist and to come from a real search, not to back up the claim.
-* **No comparison yet against a single-agent baseline**, so the benefit of the multi-agent design is not measured.
+* **The multi-agent design has not beaten a single agent.** On five topics, one agent with the same tools and search budget did as well or better for about a third of the tokens (see above). The analyst personas and human review are the parts a single agent doesn't offer.
+* **The report writer can drop every citation.** It happened on 1 of 5 topics in the comparison run. A retry when a report comes back without citations would catch it.
 
 A longer write-up is in the [case study](https://sumankumarraj-portfolio.vercel.app/projects/multi-agent-research-assistant.html).
