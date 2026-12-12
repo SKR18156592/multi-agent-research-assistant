@@ -8,15 +8,17 @@
 
 ## 📑 Table of Contents
 
-* [Overview](https://www.google.com/search?q=%23-overview)
-* [Key Highlights](https://www.google.com/search?q=%23-key-highlights)
-* [System Architecture](https://www.google.com/search?q=%23-system-architecture)
-* [Project Layout](https://www.google.com/search?q=%23-project-layout)
-* [Prerequisites & Tools](https://www.google.com/search?q=%23-prerequisites--tools)
-* [Quickstart Guide](https://www.google.com/search?q=%23-quickstart-guide)
-* [Interactive Workflow](https://www.google.com/search?q=%23-interactive-workflow)
-* [Configuration & Customization](https://www.google.com/search?q=%23-configuration--customization)
-* [Output Format](https://www.google.com/search?q=%23-output-format)
+* [Overview](#-overview)
+* [Key Highlights](#-key-highlights)
+* [System Architecture](#-system-architecture)
+* [Project Layout](#-project-layout)
+* [Prerequisites & Tools](#-prerequisites--tools)
+* [Quickstart Guide](#-quickstart-guide)
+* [Interactive Workflow](#-interactive-workflow)
+* [Configuration & Customization](#-configuration--customization)
+* [Output Format](#-output-format)
+* [Testing & Evaluation](#-testing--evaluation)
+* [Limitations](#-limitations)
 
 ---
 
@@ -33,7 +35,7 @@ The **Multi-Agent Research Assistant** automates the deep-dive research lifecycl
 3. **The Specialists** execute independent parallel subgraphs, grilling simulated domain experts grounded via **Tavily Web Search** and **Wikipedia**.
 
 
-4. **The Synthesis Engine** executes map-reduce aggregation, reconciling contradictions, consolidating deduplicated citations, and rendering an executive report.
+4. **The Synthesis Engine** executes map-reduce aggregation: the report body, introduction and conclusion are written in parallel from the analysts' memos, then joined with one consolidated source list.
 
 
 
@@ -43,21 +45,11 @@ The **Multi-Agent Research Assistant** automates the deep-dive research lifecycl
 
 | Feature | Implementation | Description |
 | --- | --- | --- |
-| **Dynamic Personas** | `Pydantic` + Structured Outputs | Generates high-context analyst identities (name, role, affiliation, bias/focus) tailored to themes.
-
- |
-| **Human-in-the-Loop** | LangGraph `interrupt_before` | Suspends execution to state memory (`MemorySaver`), accepting feedback to rewrite personas on the fly.
-
- |
-| **Scatter-Gather (Map-Reduce)** | LangGraph `Send()` API | Dispatches isolated interview graphs concurrently for all personas, cutting total latency.
-
- |
-| **Multi-Source Grounding** | `TavilySearch` + `WikipediaLoader` | Queries both live real-time web results and deep encyclopedic context per interview turn.
-
- |
-| **Deduplicated Citations** | Automated Markdown Synthesizer | Combines interview memos, extracts inline references (`[1]`, `[2]`), and merges sources into a master ledger.
-
- |
+| **Dynamic Personas** | `Pydantic` + Structured Outputs | Generates high-context analyst identities (name, role, affiliation, bias/focus) tailored to themes.|
+| **Human-in-the-Loop** | LangGraph `interrupt_before` | Suspends execution to state memory (`MemorySaver`), accepting feedback to rewrite personas on the fly.|
+| **Scatter-Gather (Map-Reduce)** | LangGraph `Send()` API | Dispatches isolated interview graphs concurrently for all personas, cutting total latency.|
+| **Multi-Source Grounding** | `TavilySearch` + `WikipediaLoader` | Queries both live real-time web results and deep encyclopedic context per interview turn.|
+| **Consolidated Citations** | Report-writer prompt | Combines the interview memos, keeps inline references (`[1]`, `[2]`) and asks the model to merge the sources into one numbered list. `eval/` checks that the result is consistent.|
 
 ---
 
@@ -141,21 +133,23 @@ flowchart TD
 ```text
 multi-agent-research-assistant/
 ├── .env.example              # Template for API credentials
-├── .gitignore                # Production ignore patterns (cache, env, checkpoints)
+├── .gitignore                # Ignore patterns (cache, env, checkpoints)
 ├── README.md                 # System overview and instructions
-├── requirements.txt          # Pinned runtime dependencies
+├── requirements.txt          # Runtime dependencies
 ├── main.py                   # Terminal interface & execution runner
-└── src/
-    ├── __init__.py           # Package marker
-    ├── config.py             # Model initializations & environment setup
-    ├── models.py             # Pydantic models & LangGraph TypedDict states
-    ├── prompts.py            # System prompts for personas, search, & drafting
-    ├── tools.py              # Search integrations (Tavily & Wikipedia)
-    ├── graph.py              # Core multi-agent StateGraph orchestrator
-    └── subgraphs/
-        ├── __init__.py       # Subgraph package marker
-        └── interview.py      # Independent Q&A interview engine
-
+├── src/
+│   ├── config.py             # Model initializations & environment setup
+│   ├── models.py             # Pydantic models & LangGraph TypedDict states
+│   ├── prompts.py            # System prompts for personas, search, & drafting
+│   ├── tools.py              # Search integrations (Tavily & Wikipedia)
+│   ├── graph.py              # Core multi-agent StateGraph orchestrator
+│   └── subgraphs/
+│       └── interview.py      # Independent Q&A interview engine
+├── tests/                    # Offline tests with a fake model (no API calls)
+└── eval/
+    ├── check_report.py       # Rule-based report checks (citations, sources, structure)
+    ├── run_eval.py           # Runs the real pipeline on fixed topics and scores each report
+    └── topics.json           # Evaluation topics
 ```
 
 ---
@@ -297,8 +291,7 @@ Upon pipeline completion, the synthesized document is written to `final_report.m
 
 ---
 
-## Insights
-[Deep-dive synthesis synthesizing evidence from each analyst interview memo]
+[Body: synthesis of the evidence from each analyst's interview memo]
 - Cross-examination of technical performance [1]
 - Economic and operational trade-offs [2]
 - Regulatory compliance and risk analysis [3]
@@ -314,3 +307,44 @@ Upon pipeline completion, the synthesized document is written to `final_report.m
 [3] https://docs.langchain.com/...
 
 ```
+
+---
+
+## 🧪 Testing & Evaluation
+
+**Offline tests** check the graph's control flow with a fake model and fake search tools, so they run in under a second, need no API keys and cost nothing. They also make sure `.env` is never loaded:
+
+```bash
+python -m unittest discover -s tests -t .
+```
+
+They cover the pause for human review, regenerating analysts after feedback, one interview and one section per analyst, two searches (web and Wikipedia) per interview turn, the final report layout, and when an interview stops.
+
+**Report checks** score a finished report without any API calls:
+
+```bash
+python -m eval.check_report final_report.md
+```
+
+They check that the report has its title, Introduction, Conclusion and Sources; that every `[n]` citation has a matching source and every source is cited; that sources are numbered 1..N with no duplicate URLs; and that at least 80% of body paragraphs cite a source.
+
+**Full evaluation** runs the real pipeline on the topics in `eval/topics.json`, approves the analysts automatically, and adds one more check: every URL in the Sources list must have been returned by a Tavily or Wikipedia search during that run.
+
+```bash
+python -m eval.run_eval --limit 1   # one topic; drop --limit for all five
+```
+
+This uses your OpenAI and Tavily keys, so it costs money: roughly 30 model calls and 6 web searches per topic with the defaults. Results are written to `eval/results/` as JSON and a Markdown summary.
+
+The checks are rule-based: they catch broken or invented citations and missing sections, but they do not judge whether a cited source actually supports the sentence that cites it.
+
+---
+
+## ⚠️ Limitations
+
+* **Checkpoints live in memory** (`MemorySaver`), so a paused session is lost when the process exits.
+* **No retries**: a failed model or search call stops the run.
+* **Citation merging is done by the model.** Each analyst's memo numbers its own sources, and the report writer is asked to renumber them into one list. The report checks above catch mistakes, but nothing in the code enforces it.
+* **No comparison yet against a single-agent baseline**, so the benefit of the multi-agent design is not measured.
+
+A longer write-up is in the [case study](https://sumankumarraj-portfolio.vercel.app/projects/multi-agent-research-assistant.html).
