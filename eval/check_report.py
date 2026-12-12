@@ -64,7 +64,13 @@ def check_report(report, retrieved_urls=None):
     # Paragraphs of the main body (between the two --- rules finalize_report adds).
     parts = body.split("\n---\n")
     main = parts[1] if len(parts) >= 3 else body
-    paragraphs = [p.strip() for p in main.split("\n\n") if p.strip() and not p.strip().startswith("#")]
+    # A block can start with a heading line and carry its text underneath ("### Topic\nText [1]"),
+    # so drop heading lines rather than whole blocks.
+    paragraphs = []
+    for block in main.split("\n\n"):
+        text = "\n".join(line for line in block.strip().splitlines() if not line.lstrip().startswith("#")).strip()
+        if text:
+            paragraphs.append(text)
     with_cite = [p for p in paragraphs if CITATION.search(p)]
     share = len(with_cite) / len(paragraphs) if paragraphs else 0.0
     uncited = [p[:80] for p in paragraphs if not CITATION.search(p)]

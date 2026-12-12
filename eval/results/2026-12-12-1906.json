@@ -1,0 +1,83 @@
+[
+  {
+    "passed": 8,
+    "total": 10,
+    "words": 743,
+    "checks": {
+      "has_title": {
+        "pass": true,
+        "detail": "starts with a # title"
+      },
+      "has_introduction": {
+        "pass": true,
+        "detail": "## Introduction section"
+      },
+      "has_conclusion": {
+        "pass": true,
+        "detail": "## Conclusion section"
+      },
+      "has_sources": {
+        "pass": true,
+        "detail": "16 sources listed"
+      },
+      "citations_resolve": {
+        "pass": true,
+        "detail": "every citation has a source"
+      },
+      "sources_cited": {
+        "pass": false,
+        "detail": "listed but never cited: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+      },
+      "numbering": {
+        "pass": true,
+        "detail": "source numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+      },
+      "no_duplicate_sources": {
+        "pass": true,
+        "detail": "no duplicate URLs"
+      },
+      "citation_coverage": {
+        "pass": false,
+        "detail": "6/8 body paragraphs cite a source (75%); without: ['Climate change is significantly reshaping the tourism industry, presenting both ', 'In conclusion, the interplay between climate change and tourism is complex, with']"
+      },
+      "sources_traced": {
+        "pass": true,
+        "detail": "every listed URL came from a search result"
+      }
+    },
+    "topic": "The impact of global warming on tourism",
+    "seconds": 54.6,
+    "analysts": 3,
+    "analysts_ok": true,
+    "retrieved_urls": [
+      "https://en.wikipedia.org/wiki/Climate_change_adaptation_strategies_on_the_German_coast",
+      "https://en.wikipedia.org/wiki/Climate_change_in_Greece",
+      "https://en.wikipedia.org/wiki/Climate_change_in_Norway",
+      "https://en.wikipedia.org/wiki/Environmental_impact_of_aviation",
+      "https://en.wikipedia.org/wiki/Human_impact_on_the_environment",
+      "https://en.wikipedia.org/wiki/Indian_Ocean",
+      "https://en.wikipedia.org/wiki/Innovation",
+      "https://en.wikipedia.org/wiki/Mountain",
+      "https://en.wikipedia.org/wiki/Psychological_impact_of_climate_change",
+      "https://en.wikipedia.org/wiki/Tourism",
+      "https://en.wikipedia.org/wiki/Tourism_in_the_United_States",
+      "https://joint-research-centre.ec.europa.eu/jrc-news-and-updates/global-warming-reshuffle-europes-tourism-demand-particularly-coastal-areas-2023-07-28_nl",
+      "https://link.springer.com/chapter/10.1007/978-3-031-99128-8_12",
+      "https://pide.org.pk?p=83333",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC9105327",
+      "https://reefscapers.com/reefscapers.com/main/seamain/uploads/Tourism-in-the-Age-of-Global-Warming-Vorster-Volschenk-2025.pdf",
+      "https://seads.adb.org/articles/climate-adaptation-and-tourism-closer-link-we-might-think",
+      "https://www.mdpi.com/2071-1050/16/12/5203",
+      "https://www.mdpi.com/2071-1050/17/22/10163",
+      "https://www.mdpi.com/2071-1050/18/7/3454",
+      "https://www.pewresearch.org/science/2006/08/17/the-surprising-impact-of-global-warming-on-tourism",
+      "https://www.pewresearch.org/science/2006/08/17/the-surprising-impact-of-global-warming-on-tourism-2",
+      "https://www.slideshare.net/slideshow/evaluate-how-climate-change-impacts-upon-patterns-of-globbbbbbbal-tourismdocx-editeddocx-new-autosaved-1a/48330896",
+      "https://www.sustainabletourismalliance.net/impacts/negative-effects-of-climate-change-on-tourism-adapting-for-resilience",
+      "https://www.travelandtourworld.com/news/article/hmmd85mnpf66",
+      "https://www.ubs.com/global/en/investment-bank/insights-and-data/2025/how-could-global-warming-impact-the-travel-industry.html",
+      "https://www.weforum.org/stories/2023/08/temperatures-tourism-climate-impact"
+    ],
+    "report": "# The Impact of Global Warming on Tourism: A Critical Examination\n\n## Introduction\nClimate change is reshaping the tourism landscape, presenting both challenges and opportunities for the industry. As global temperatures rise and extreme weather events become more frequent, traditional tourist destinations, particularly in Southern Europe, face significant threats. This report delves into the intricate relationship between climate change and tourism, highlighting shifts in traveler behavior, emerging destinations, and the economic implications for regions reliant on tourism. By synthesizing insights from various studies, we aim to illuminate the urgent need for sustainable practices and adaptive strategies that can ensure the resilience of the tourism sector in a warming world.\n\n---\n\nClimate change is significantly reshaping the tourism industry, presenting both challenges and opportunities across various regions. As global temperatures rise and extreme weather events become more frequent, traditional tourist destinations are facing disruptions, prompting shifts in traveler behavior and preferences.\n\n### Shifts in Tourist Destinations\nSouthern Europe, recognized as a climate change hotspot, is expected to see a decline in tourism due to extreme heat and droughts. Conversely, regions like Canada and Russia may experience a surge in tourist arrivals, with projections indicating increases of 220% and 174%, respectively, by the end of the century [1][2]. This dynamic shift illustrates how climate change can alter the attractiveness of destinations, with previously cooler areas becoming more appealing to travelers seeking milder climates.\n\n### Economic Implications\nThe economic ramifications of these changes are profound. Destinations heavily reliant on stable weather conditions, such as the Great Barrier Reef and Venice, are facing unprecedented challenges. A 1% increase in temperature could lead to a corresponding decrease in tourism volume, with Southern Europe potentially losing up to \u20ac6 billion annually due to climate impacts [3][5]. In contrast, northern regions may benefit economically from these shifts, highlighting a complex interplay between climate change and tourism economics.\n\n### Adaptation Strategies\nTo mitigate the impacts of climate change, various destinations are implementing adaptation strategies. Cities like Venice and Barcelona are investing in sustainable infrastructure and tourism initiatives to enhance resilience while improving tourist satisfaction [3][4]. Additionally, the rise of \"dark tourism\" reflects a trend where destinations leverage climate change narratives to attract visitors, promoting experiences related to disappearing glaciers and other climate-affected sites [5].\n\n### Changing Travel Patterns\nThe changing climate is also influencing travel patterns, with a decline in long-haul tourism and a rise in short-haul travel as tourists seek cooler destinations during spring and autumn. A study indicates that southern coastal regions in Europe could see a 10% drop in summer tourists under a 3\u00b0C warming scenario, while northern coasts may experience a 5% increase in demand [1][6]. This trend aligns with the growing interest in \"Slow Travel,\" where tourists opt for more sustainable and localized experiences.\n\n### Psychological Impact on Travelers\nThe psychological effects of climate change on travelers are becoming increasingly significant. Increased awareness of climate threats is influencing mobility decisions, with travelers becoming more selective about their destinations based on perceived risks and environmental degradation [3]. This shift underscores the need for innovative adaptation strategies within the tourism sector, such as ski resorts exploring cloud seeding and relocating ski areas to higher altitudes to maintain snow reliability [4].\n\n### Regenerative Tourism\nThe concept of regenerative tourism is gaining traction, where destinations adopt practices that protect the environment while supporting local communities [5]. This approach aligns tourism with broader climate goals, fostering resilience against climate impacts. As the industry grapples with these challenges, adaptive strategies\u2014ranging from diversifying tourism offerings to enhancing infrastructure\u2014are essential for ensuring the long-term viability of tourism in a warming world [6].\n\nIn conclusion, the interplay between climate change and tourism is complex, with both challenges and opportunities emerging. Stakeholders must embrace sustainable practices that address immediate impacts while fostering long-term resilience in the tourism sector.\n\n\n---\n\n## Conclusion\n\nThe impact of global warming on tourism is profound and multifaceted, presenting both challenges and opportunities for the industry. As traditional destinations face increasing threats from climate change, a shift in tourist preferences is emerging, with cooler regions gaining popularity. This transformation necessitates a proactive approach, where stakeholders must embrace sustainable practices and innovative adaptation strategies to ensure resilience. The future of tourism hinges on the ability to balance economic growth with environmental stewardship, fostering a sector that not only survives but thrives in a warming world. By prioritizing sustainability, the tourism industry can navigate these changes and contribute positively to global climate goals.\n\n## Sources\n[1] https://www.mdpi.com/2071-1050/18/7/3454  \n[2] https://www.pewresearch.org/science/2006/08/17/the-surprising-impact-of-global-warming-on-tourism-2  \n[3] https://www.sustainabletourismalliance.net/impacts/negative-effects-of-climate-change-on-tourism-adapting-for-resilience  \n[4] https://link.springer.com/chapter/10.1007/978-3-031-99128-8_12  \n[5] https://www.mdpi.com/2071-1050/17/22/10163  \n[6] https://joint-research-centre.ec.europa.eu/jrc-news-and-updates/global-warming-reshuffle-europes-tourism-demand-particularly-coastal-areas-2023-07-28_nl  \n[7] https://www.travelandtourworld.com/news/article/hmmd85mnpf66/  \n[8] https://www.weforum.org/stories/2023/08/temperatures-tourism-climate-impact/  \n[9] https://www.ubs.com/global/en/investment-bank/insights-and-data/2025/how-could-global-warming-impact-the-travel-industry.html  \n[10] https://www.mdpi.com/2071-1050/16/12/5203  \n[11] https://en.wikipedia.org/wiki/Human_impact_on_the_environment  \n[12] https://pide.org.pk?p=83333  \n[13] https://en.wikipedia.org/wiki/Psychological_impact_of_climate_change  \n[14] https://seads.adb.org/articles/climate-adaptation-and-tourism-closer-link-we-might-think  \n[15] https://reefscapers.com/reefscapers.com/main/seamain/uploads/Tourism-in-the-Age-of-Global-Warming-Vorster-Volschenk-2025.pdf  \n[16] https://en.wikipedia.org/wiki/Climate_change_adaptation_strategies_on_the_German_coast  "
+  }
+]

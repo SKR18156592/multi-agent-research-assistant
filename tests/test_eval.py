@@ -51,6 +51,11 @@ class CheckReportTest(unittest.TestCase):
         self.assertFalse(checks["numbering"]["pass"])
         self.assertFalse(checks["citation_coverage"]["pass"])
 
+    def test_paragraphs_under_subheadings_count(self):
+        report = GOOD.replace("First point [1].", "### A subheading\nFirst point [1].").replace("Second point [2].", "### Another\nSecond point.")
+        checks = check_report(report)["checks"]
+        self.assertIn("1/2 body paragraphs", checks["citation_coverage"]["detail"])
+
     def test_untraced_source(self):
         checks = check_report(GOOD, ["https://a.example/x"])["checks"]
         self.assertFalse(checks["sources_traced"]["pass"])
