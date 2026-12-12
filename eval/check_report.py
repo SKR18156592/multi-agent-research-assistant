@@ -34,7 +34,10 @@ def split_report(report):
 
 
 def normalise_url(url):
-    return url.rstrip(".,;/").lower()
+    """Compare URLs loosely: case, scheme, a leading www. and trailing punctuation don't matter."""
+    url = url.rstrip(".,;/").lower()
+    url = re.sub(r"^https?://", "", url)
+    return url.removeprefix("www.")
 
 
 def check_report(report, retrieved_urls=None):

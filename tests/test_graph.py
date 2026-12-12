@@ -7,6 +7,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 
 from src.subgraphs import interview
 from src import graph
+from src.sources import tidy_sources
 
 interview.fetch_web_search = fakes.fake_web_search
 interview.fetch_wikipedia_search = fakes.fake_wikipedia_search
@@ -85,11 +86,37 @@ class FinalizeReportTest(unittest.TestCase):
             "content": "## Insights\nBody [1]\n## Sources\n[1] https://a.example",
             "conclusion": "## Conclusion\nC",
         })["final_report"]
-        self.assertEqual(out, "# T\n\n## Introduction\nI\n\n---\n\nBody [1]\n\n---\n\n## Conclusion\nC\n\n## Sources\n[1] https://a.example")
+        self.assertEqual(out, "# T\n\n## Introduction\nI\n\n---\n\nBody [1]\n\n---\n\n## Conclusion\nC\n\n## Sources\n[1] https://a.example  ")
 
     def test_report_without_sources(self):
         out = graph.finalize_report({"introduction": "I", "content": "## Insights\nBody", "conclusion": "C"})["final_report"]
         self.assertEqual(out, "I\n\n---\n\nBody\n\n---\n\nC")
+
+
+    def test_drops_uncited_sources_and_renumbers(self):
+        out = graph.finalize_report({
+            "introduction": "# T\n\n## Introduction\nI",
+            "content": "## Insights\nFirst [3]. Second [1][3].\n## Sources\n[1] https://a.example\n[2] https://unused.example\n[3] https://c.example",
+            "conclusion": "## Conclusion\nC",
+        })["final_report"]
+        body, sources = out.split("## Sources\n")
+        self.assertIn("First [1]. Second [2][1].", body)
+        self.assertEqual(sources, "[1] https://c.example  \n[2] https://a.example  ")
+
+
+class TidySourcesTest(unittest.TestCase):
+    def test_merges_duplicate_urls(self):
+        text, block = tidy_sources("A [1]. B [2]. C [1][2].", "[1] https://a.example/\n[2] https://A.example")
+        self.assertEqual(text, "A [1]. B [1]. C [1].")
+        self.assertEqual(block, "[1] https://a.example/  ")
+
+    def test_removes_citations_without_a_source(self):
+        text, block = tidy_sources("A [1]. B [7].", "[1] https://a.example")
+        self.assertEqual(text, "A [1]. B.")
+        self.assertEqual(block, "[1] https://a.example  ")
+
+    def test_nothing_cited_leaves_no_sources(self):
+        self.assertEqual(tidy_sources("No citations.", "[1] https://a.example"), ("No citations.", ""))
 
 
 class RouteMessagesTest(unittest.TestCase):

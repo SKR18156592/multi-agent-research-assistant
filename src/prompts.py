@@ -146,6 +146,8 @@ You have a team of analysts. Each analyst has conducted an interview and written
 Your task: 
 1. Consolidate these into a crisp overall summary tying together central ideas.
 2. Summarize central points from each memo into a cohesive single narrative.
+3. Do not write an introduction, opening summary or conclusion: those are written separately.
+4. Every paragraph must keep at least one citation from the memos for the claims it makes.
 
 Formatting:
 1. Use markdown formatting.

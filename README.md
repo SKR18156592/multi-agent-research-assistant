@@ -49,7 +49,7 @@ The **Multi-Agent Research Assistant** automates the deep-dive research lifecycl
 | **Human-in-the-Loop** | LangGraph `interrupt_before` | Suspends execution to state memory (`MemorySaver`), accepting feedback to rewrite personas on the fly.|
 | **Scatter-Gather (Map-Reduce)** | LangGraph `Send()` API | Dispatches isolated interview graphs concurrently for all personas, cutting total latency.|
 | **Multi-Source Grounding** | `TavilySearch` + `WikipediaLoader` | Queries both live real-time web results and deep encyclopedic context per interview turn.|
-| **Consolidated Citations** | Report-writer prompt | Combines the interview memos, keeps inline references (`[1]`, `[2]`) and asks the model to merge the sources into one numbered list. `eval/` checks that the result is consistent.|
+| **Consolidated Citations** | Report-writer prompt | Combines the interview memos and keeps inline references (`[1]`, `[2]`). `src/sources.py` then keeps only the cited sources, merges duplicate URLs and renumbers sources and citations 1..N in code.|
 
 ---
 
@@ -318,7 +318,7 @@ Upon pipeline completion, the synthesized document is written to `final_report.m
 python -m unittest discover -s tests -t .
 ```
 
-They cover the pause for human review, regenerating analysts after feedback, one interview and one section per analyst, two searches (web and Wikipedia) per interview turn, the final report layout, and when an interview stops.
+They cover the pause for human review, regenerating analysts after feedback, one interview and one section per analyst, two searches (web and Wikipedia) per interview turn, the final report layout, source tidying (uncited sources dropped, duplicates merged, renumbering), when an interview stops, and the report checker itself.
 
 **Report checks** score a finished report without any API calls:
 
@@ -334,7 +334,20 @@ They check that the report has its title, Introduction, Conclusion and Sources; 
 python -m eval.run_eval --limit 1   # one topic; drop --limit for all five
 ```
 
-This uses your OpenAI and Tavily keys, so it costs money: roughly 30 model calls and 6 web searches per topic with the defaults. Results are written to `eval/results/` as JSON and a Markdown summary.
+This uses your OpenAI and Tavily keys, so it costs money: roughly 30 model calls and 6 web searches per topic with the defaults. Results are written to `eval/results/` as JSON and a Markdown summary. To re-check saved reports after changing the checks, without any API calls:
+
+```bash
+python -m eval.run_eval --rescore eval/results/<run>.json
+```
+
+**Results so far:**
+
+| Run | Topics | Checks passed | What changed |
+| --- | --- | --- | --- |
+| [2026-12-12-1906](eval/results/2026-12-12-1906.md) | 1 | 8/10 | First run. 10 of 16 listed sources were never cited; 6 of 8 body paragraphs cited a source. |
+| [2026-12-12-1915](eval/results/2026-12-12-1915.md) | 5 | 50/50 | Sources tidied in code; the report writer no longer writes its own summary or conclusion paragraphs. Each report took 45–54 seconds. First scored 49/50: one listed URL had lost its `www.`, so the checker now ignores `www.` and the scheme when tracing. |
+
+Five topics is a small sample, and in two reports exactly 4 of 5 body paragraphs cited a source, right at the 80% line.
 
 The checks are rule-based: they catch broken or invented citations and missing sections, but they do not judge whether a cited source actually supports the sentence that cites it.
 
@@ -344,7 +357,7 @@ The checks are rule-based: they catch broken or invented citations and missing s
 
 * **Checkpoints live in memory** (`MemorySaver`), so a paused session is lost when the process exits.
 * **No retries**: a failed model or search call stops the run.
-* **Citation merging is done by the model.** Each analyst's memo numbers its own sources, and the report writer is asked to renumber them into one list. The report checks above catch mistakes, but nothing in the code enforces it.
+* **Whether a source supports its sentence is not checked.** Citations are verified to exist and to come from a real search, not to back up the claim.
 * **No comparison yet against a single-agent baseline**, so the benefit of the multi-agent design is not measured.
 
 A longer write-up is in the [case study](https://sumankumarraj-portfolio.vercel.app/projects/multi-agent-research-assistant.html).

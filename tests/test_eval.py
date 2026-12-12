@@ -61,6 +61,10 @@ class CheckReportTest(unittest.TestCase):
         self.assertFalse(checks["sources_traced"]["pass"])
         self.assertIn("b.example", checks["sources_traced"]["detail"])
 
+    def test_www_and_scheme_dont_matter_when_tracing(self):
+        retrieved = ["http://www.a.example/x", "https://B.example/y/"]
+        self.assertTrue(check_report(GOOD, retrieved)["checks"]["sources_traced"]["pass"])
+
     def test_missing_sections(self):
         checks = check_report("Just text [1].")["checks"]
         for name in ("has_title", "has_introduction", "has_conclusion", "has_sources"):

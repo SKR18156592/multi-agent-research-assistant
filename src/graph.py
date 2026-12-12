@@ -1,5 +1,6 @@
 from langgraph.graph import START, END, StateGraph
 from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.types import Send
 from langchain_core.messages import SystemMessage, HumanMessage
 
@@ -11,6 +12,7 @@ from src.prompts import (
     INTRO_CONCLUSION_INSTRUCTIONS
 )
 from src.subgraphs.interview import interview_subgraph
+from src.sources import tidy_sources
 
 llm = get_llm()
 
@@ -92,7 +94,10 @@ def finalize_report(state: ResearchGraphState):
 
     final_report = f"{state['introduction']}\n\n---\n\n{content}\n\n---\n\n{state['conclusion']}"
     if sources:
-        final_report += f"\n\n## Sources\n{sources}"
+        # Keep only cited sources and renumber them; the model can't be trusted to.
+        final_report, sources = tidy_sources(final_report, sources)
+        if sources:
+            final_report += f"\n\n## Sources\n{sources}"
 
     return {"final_report": final_report}
 
@@ -120,7 +125,9 @@ builder.add_edge("write_conclusion", "finalize_report")
 builder.add_edge("write_introduction", "finalize_report")
 builder.add_edge("write_report", "finalize_report")
 
-checkpointer = MemorySaver()
+# Analyst is our own type, stored in checkpoints: allow it by name so LangGraph doesn't
+# warn about (and in a future version block) deserializing an unregistered type.
+checkpointer = MemorySaver(serde=JsonPlusSerializer(allowed_msgpack_modules=[("src.models", "Analyst")]))
 # research_assistant_graph = builder.compile(
 #     interrupt_before=["human_feedback"],
 # )
