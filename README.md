@@ -320,7 +320,7 @@ Upon pipeline completion, the synthesized document is written to `final_report.m
 python -m unittest discover -s tests -t .
 ```
 
-They cover the pause for human review, regenerating analysts after feedback, one interview and one section per analyst, two searches (web and Wikipedia) per interview turn, the final report layout, source tidying (uncited sources dropped, duplicates merged, renumbering), when an interview stops, and the report checker itself.
+They cover the pause for human review, regenerating analysts after feedback, one interview and one section per analyst, two searches (web and Wikipedia) per interview turn, the final report layout, source tidying (uncited sources dropped, duplicates merged, renumbering), the report writer's retry when citations are dropped, when an interview stops, and the report checker itself.
 
 **Report checks** score a finished report without any API calls:
 
@@ -379,6 +379,6 @@ The checks are rule-based: they catch broken or invented citations and missing s
 * **No retries**: a failed model or search call stops the run.
 * **Whether a source supports its sentence is not checked.** Citations are verified to exist and to come from a real search, not to back up the claim.
 * **The multi-agent design has not beaten a single agent.** On five topics, one agent with the same tools and search budget did as well or better for about a third of the tokens (see above). The analyst personas and human review are the parts a single agent doesn't offer.
-* **The report writer can drop every citation.** It happened on 1 of 5 topics in the comparison run. A retry when a report comes back without citations would catch it.
+* **The report writer can drop every citation.** It happened on 1 of 5 topics in the comparison run. `write_report` now checks for `[n]` citations and a `## Sources` list. If they are missing and the memos had citations, it asks again with a reminder, up to 3 attempts. This is covered by offline tests but hasn't been measured on a real run yet.
 
 A longer write-up is in the [case study](https://sumankumarraj-portfolio.vercel.app/projects/multi-agent-research-assistant.html).

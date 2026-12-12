@@ -104,6 +104,47 @@ class FinalizeReportTest(unittest.TestCase):
         self.assertEqual(sources, "[1] https://c.example  \n[2] https://a.example  ")
 
 
+class WriteReportRetryTest(unittest.TestCase):
+    STATE = {"topic": "T", "sections": ["## Memo\nA finding [1].\n\n### Sources\n[1] https://a.example"]}
+
+    def scripted(self, *replies):
+        calls = []
+        class LLM:
+            def invoke(self, messages):
+                calls.append(messages)
+                return AIMessage(content=replies[len(calls) - 1])
+        return LLM(), calls
+
+    def run_with(self, llm, state=None):
+        original = graph.llm
+        graph.llm = llm
+        try:
+            return graph.write_report(state or self.STATE)["content"]
+        finally:
+            graph.llm = original
+
+    def test_retries_when_citations_are_dropped(self):
+        llm, calls = self.scripted("## Insights\nNo citations here.", "## Insights\nCited [1].\n\n## Sources\n[1] https://a.example")
+        self.assertIn("[1]", self.run_with(llm))
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[1][-1].content, graph.CITATION_REMINDER)
+
+    def test_gives_up_after_three_attempts(self):
+        llm, calls = self.scripted("no cites", "still none", "none again", "never asked")
+        self.assertEqual(self.run_with(llm), "none again")
+        self.assertEqual(len(calls), graph.MAX_REPORT_ATTEMPTS)
+
+    def test_no_retry_when_the_report_is_fine(self):
+        llm, calls = self.scripted("## Insights\nCited [1].\n\n## Sources\n[1] https://a.example")
+        self.run_with(llm)
+        self.assertEqual(len(calls), 1)
+
+    def test_no_retry_when_the_memos_had_no_citations(self):
+        llm, calls = self.scripted("## Insights\nNothing to cite.")
+        self.run_with(llm, {"topic": "T", "sections": ["## Memo\nNo sources found."]})
+        self.assertEqual(len(calls), 1)
+
+
 class TidySourcesTest(unittest.TestCase):
     def test_merges_duplicate_urls(self):
         text, block = tidy_sources("A [1]. B [2]. C [1][2].", "[1] https://a.example/\n[2] https://A.example")

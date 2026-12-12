@@ -1,3 +1,4 @@
+import re
 from langgraph.graph import START, END, StateGraph
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
@@ -53,15 +54,34 @@ def initialize_all_interviews(state: ResearchGraphState):
         for analyst in state["analysts"]
     ]
 
+MAX_REPORT_ATTEMPTS = 3
+CITATION = re.compile(r"\[\d+\]")
+CITATION_REMINDER = (
+    "This report has lost the memos' citations: it needs [n] citations in the text and a "
+    "## Sources list at the end. Rewrite it, keeping every citation from the memos."
+)
+
+def has_citations(text: str) -> bool:
+    return bool(CITATION.search(text)) and "## Sources" in text
+
 def write_report(state: ResearchGraphState):
     sections = state["sections"]
     topic = state["topic"]
     formatted_sections = "\n\n".join(sections)
     system_message = REPORT_WRITER_INSTRUCTIONS.format(topic=topic, context=formatted_sections)
-    report = llm.invoke([
+    messages = [
         SystemMessage(content=system_message),
         HumanMessage(content="Write a report based upon these memos")
-    ])
+    ]
+    report = llm.invoke(messages)
+    # The writer occasionally drops every citation and the source list. If the memos had
+    # citations to keep, point that out and ask again, up to MAX_REPORT_ATTEMPTS in all.
+    if CITATION.search(formatted_sections):
+        for _ in range(MAX_REPORT_ATTEMPTS - 1):
+            if has_citations(report.content):
+                break
+            messages += [report, HumanMessage(content=CITATION_REMINDER)]
+            report = llm.invoke(messages)
     return {"content": report.content}
 
 def write_introduction(state: ResearchGraphState):
