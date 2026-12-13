@@ -357,17 +357,22 @@ Five topics is a small sample, and in two reports exactly 4 of 5 body paragraphs
 python -m eval.compare        # costs money: both systems plus the judge, on all five topics
 ```
 
-| [compare-2026-12-12-2105](eval/results/compare-2026-12-12-2105.md) | Multi-agent | Single agent |
+Two runs, both on the same five topics (multi-agent / single agent):
+
+| | [compare-2026-12-12-2105](eval/results/compare-2026-12-12-2105.md) | [compare-2026-12-13-1221](eval/results/compare-2026-12-13-1221.md) |
 | --- | --- | --- |
-| Checks passed | 48/50 | 50/50 |
-| Tokens per report | 59,394 | 21,625 |
-| Model calls per report | 31 | 7 |
-| Seconds per report | 48 | 60 |
-| Judge, overall | 0 wins | 2 wins (3 ties) |
+| Checks passed | 48/50 / 50/50 | 50/50 / 50/50 |
+| Tokens per report | 59,394 / 21,625 | 59,440 / 21,482 |
+| Model calls per report | 31 / 7 | 31 / 7 |
+| Seconds per report | 48 / 60 | 50 / 64 |
+| Judge, overall | 0 / 2 wins (3 ties) | 0 / 3 wins (2 ties) |
+| Judge, clarity | 0 / 4 wins (1 tie) | 0 / 5 wins |
 
-On these topics the multi-agent pipeline wasn't better. The single agent used about a third of the tokens. The judge never preferred the multi-agent report on any criterion, and preferred the single agent's on clarity 4 times and overall twice. The multi-agent pipeline is faster only because its interviews run in parallel. One multi-agent report (solid-state batteries) came back with no citations and no source list at all: the report writer dropped them, which the 5-topic run before had not shown.
+On these topics the multi-agent pipeline wasn't better. Across both runs the judge never preferred the multi-agent report overall, and it only preferred it on a single criterion, once (depth, on remote work, in the second run). The single agent used about a third of the tokens. The multi-agent pipeline is faster only because its interviews run in parallel.
 
-Caveats: five topics; one judge model, which picked the same slot in both orders in 7 of 20 verdicts (counted as ties); and the baseline numbers its documents in code, while the pipeline's report writer still merges the analysts' sources itself.
+In the first run, one multi-agent report (solid-state batteries) came back with no citations and no source list at all, because the report writer dropped them. The citation retry was added after that run. In the second run every report kept its citations on the first attempt: each multi-agent run made the usual 31 model calls, and a retry would have added at least one more. So the retry did not fire, and it has still only been tested offline.
+
+Caveats: five topics; one judge model, which picked the same slot in both orders in 7 of 20 verdicts in the first run and 1 of 20 in the second (counted as ties); and the baseline numbers its documents in code, while the pipeline's report writer still merges the analysts' sources itself.
 
 The checks are rule-based: they catch broken or invented citations and missing sections, but they do not judge whether a cited source actually supports the sentence that cites it.
 
@@ -379,6 +384,6 @@ The checks are rule-based: they catch broken or invented citations and missing s
 * **No retries**: a failed model or search call stops the run.
 * **Whether a source supports its sentence is not checked.** Citations are verified to exist and to come from a real search, not to back up the claim.
 * **The multi-agent design has not beaten a single agent.** On five topics, one agent with the same tools and search budget did as well or better for about a third of the tokens (see above). The analyst personas and human review are the parts a single agent doesn't offer.
-* **The report writer can drop every citation.** It happened on 1 of 5 topics in the comparison run. `write_report` now checks for `[n]` citations and a `## Sources` list. If they are missing and the memos had citations, it asks again with a reminder, up to 3 attempts. This is covered by offline tests but hasn't been measured on a real run yet.
+* **The report writer can drop every citation.** It happened on 1 of 5 topics in the first comparison run. `write_report` now checks for `[n]` citations and a `## Sources` list. If they are missing and the memos had citations, it asks again with a reminder, up to 3 attempts. In the second run all five reports kept their citations on the first attempt, so the retry did not fire. It is covered by offline tests only.
 
 A longer write-up is in the [case study](https://sumankumarraj-portfolio.vercel.app/projects/multi-agent-research-assistant.html).
